@@ -21,7 +21,7 @@ Two independent compose stacks meeting on shared Docker networks `traefik` + `ed
 - `acme.json` is not committed. Without the preflight, `docker compose up` auto-creates the bind path as a root-owned **directory**, permanently breaking Traefik.
 
 ### Lifecycle (systemd + Docker split)
-- Prod: `systemd/portal-nginx.service` + `systemd/portal-traefik.service` (installed to `/etc/systemd/system/` by `install.sh`). Each `Type=oneshot` + `RemainAfterExit=yes`, `ExecStart=docker compose up -d` as the `portal` user, enabled on boot. `portal-traefik` has `Requires=portal-nginx.service`.
+- Prod: `systemd/portal-nginx.service` + `systemd/portal-traefik.service` (installed to `/etc/systemd/system/` by `install.sh`). Each `Type=oneshot` + `RemainAfterExit=yes`, `ExecStart=docker compose up -d` as the `portal` user, enabled on boot. The two are independent (since 2026-12-25). At shutdown the units leave their containers in place, so Docker restarts them right after boot; a manual stop or restart still runs `down`.
 - **systemd owns start/stop/boot; `restart: unless-stopped` owns in-run crash recovery.** systemd doesn't monitor containers after `ExecStart` returns. `systemctl stop` runs `docker compose down`, which `unless-stopped` respects.
 - **Use `systemctl restart`, never `start`.** Oneshot units stay `active (exited)`, so `start` on them is a **no-op**: `docker compose down && systemctl start portal-traefik` leaves no containers while systemd reports fine.
 - To apply `.env` changes: `systemctl restart portal-traefik` (re-runs `up -d`, re-substitutes `.env`, recreates changed containers). Don't reach for `compose down`.
@@ -153,7 +153,7 @@ portal bootstrap
 portal reload-nginx                        # test + graceful reload
 
 systemctl status  portal-nginx portal-traefik
-systemctl restart portal-traefik           # Requires= brings nginx up too
+systemctl restart portal-traefik           # leaves nginx alone
 systemctl stop    portal-traefik portal-nginx
 journalctl -u portal-traefik -f
 tail -f /srv/portal/logs/traefik/access.log # file since 2026-10-14; 30 days, logrotate/traefik-access

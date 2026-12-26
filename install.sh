@@ -1186,8 +1186,7 @@ phase4_install() {
     if [ "$SYSTEMD_AVAILABLE" -eq 1 ]; then
         log_step "Enabling + starting systemd units"
         syslog_event "Enabling systemd units"
-        # portal-traefik Requires= portal-nginx, so enabling/starting traefik
-        # alone would pull nginx in — but explicit is clearer in the logs.
+        # The two units are independent: enable both.
         sudo systemctl enable --now portal-nginx.service \
             || { log_error "enable --now portal-nginx failed."; exit 1; }
         sudo systemctl enable --now portal-traefik.service \

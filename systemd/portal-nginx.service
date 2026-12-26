@@ -19,7 +19,8 @@ WorkingDirectory=@PORTAL_DIR@
 User=@PORTAL_USER@
 Group=@PORTAL_USER@
 ExecStart=@DC_CMD@ -f nginx/docker-compose.yml up -d
-ExecStop=@DC_CMD@ -f nginx/docker-compose.yml down
+# At shutdown, leave the container for Docker to restart (see portal-traefik.service).
+ExecStop=/bin/sh -c '[ "$$(systemctl is-system-running)" = stopping ] || exec @DC_CMD@ -f nginx/docker-compose.yml down'
 # compose -d returns fast, but image pulls on first start can take a while.
 TimeoutStartSec=600
 
