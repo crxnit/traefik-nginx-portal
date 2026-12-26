@@ -305,7 +305,7 @@ fi
 # Every step is idempotent: missing resource → log_warn and continue. The
 # post-execution verification step below catches anything that survived.
 
-# 1. systemd units. Reverse dep order (traefik Requires= nginx).
+# 1. systemd units.
 if [ "$UNITS_PRESENT" -eq 1 ]; then
     log_step "Disabling + stopping systemd units"
     systemctl disable --now portal-traefik.service 2>/dev/null || true

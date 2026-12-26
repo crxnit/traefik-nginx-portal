@@ -1,0 +1,24 @@
+[Unit]
+Description=Portal app — sofis-roadmap (walmart.sofisminidonuts.com)
+Documentation=https://github.com/crxnit/traefik-nginx-portal
+# Wants, not Requires, docker.service: Requires passes a docker restart on to
+# this unit (ExecStop = compose down), so every unattended Docker upgrade took
+# the stack down despite live-restore (2026-11-02, 2026-11-04). After= keeps
+# the boot order.
+Requires=portal-nginx.service
+After=docker.service network-online.target portal-nginx.service
+Wants=docker.service network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/srv/portal-apps/sofis-roadmap
+User=portal
+Group=portal
+ExecStart=/usr/bin/docker compose up -d
+# At shutdown, leave the containers for Docker to restart (see portal-traefik.service).
+ExecStop=/bin/sh -c '[ "$$(systemctl is-system-running)" = stopping ] || exec /usr/bin/docker compose down'
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target
