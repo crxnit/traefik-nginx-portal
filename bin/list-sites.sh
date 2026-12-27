@@ -148,9 +148,8 @@ done < <(printf '%s\n' "${!all_fqdns[@]}" | sort)
 # Check if nginx container recognizes the site (via nginx -T)
 nginx_recognizes() {
     local fqdn="$1"
-    docker exec "$NGINX_CONTAINER" nginx -T 2>/dev/null \
-        | grep -E "^\s*server_name\s+" \
-        | grep -qw "$fqdn"
+    grep -qw "$fqdn" <<<"$(docker exec "$NGINX_CONTAINER" nginx -T 2>/dev/null \
+        | grep -E "^\s*server_name\s+")"
 }
 
 # Probe HTTPS reachability. Curl writes "000" as %{http_code} when the
@@ -167,7 +166,7 @@ probe_https() {
 }
 
 NGINX_RUNNING=false
-if docker ps --format '{{.Names}}' 2>/dev/null | grep -qw "$NGINX_CONTAINER"; then
+if grep -qw "$NGINX_CONTAINER" <<<"$(docker ps --format '{{.Names}}' 2>/dev/null)"; then
     NGINX_RUNNING=true
 fi
 
