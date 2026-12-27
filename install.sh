@@ -240,7 +240,7 @@ ensure_tty_stdin() {
 }
 
 validate_email() {
-    printf '%s' "$1" | grep -qE '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
+    grep -qE '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' <<<"$1"
 }
 
 # Inlined copy of _lib.sh::validate_fqdn regex (installer runs before clone).
@@ -249,7 +249,7 @@ validate_fqdn_inline() {
     case "$fqdn" in
         *..*|*/*) return 1 ;;
     esac
-    printf '%s' "$fqdn" | grep -qE '^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$'
+    grep -qE '^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$' <<<"$fqdn"
 }
 
 # prompt_with_default VAR_NAME "prompt text" "default"
@@ -557,9 +557,9 @@ phase0_preflight_checks() {
     # mistake, not a failure state.
     local found=""
     if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
-        if docker ps --format '{{.Names}}' 2>/dev/null | grep -qwE "^(${NGINX_CONTAINER}|${TRAEFIK_CONTAINER})$"; then
+        if grep -qwE "^(${NGINX_CONTAINER}|${TRAEFIK_CONTAINER})$" <<<"$(docker ps --format '{{.Names}}' 2>/dev/null)"; then
             found="running container ($NGINX_CONTAINER or $TRAEFIK_CONTAINER)"
-        elif docker network ls --format '{{.Name}}' 2>/dev/null | grep -qwE '^(traefik|edge)$'; then
+        elif grep -qwE '^(traefik|edge)$' <<<"$(docker network ls --format '{{.Name}}' 2>/dev/null)"; then
             found="docker network (traefik or edge)"
         fi
     fi
@@ -976,7 +976,7 @@ phase4_ensure_service_user() {
         exit 1
     fi
 
-    if id -nG "$PORTAL_USER" | tr ' ' '\n' | grep -qx 'docker'; then
+    if grep -qx 'docker' <<<"$(id -nG "$PORTAL_USER" | tr ' ' '\n')"; then
         log_info "'$PORTAL_USER' is already in the docker group."
     else
         sudo usermod -aG docker "$PORTAL_USER" \

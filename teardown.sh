@@ -241,12 +241,12 @@ getent passwd "$PORTAL_USER" >/dev/null 2>&1 && USER_PRESENT=1
 
 if command -v docker >/dev/null 2>&1; then
     for c in $PORTAL_CONTAINERS; do
-        if docker ps -aq --filter "name=^${c}\$" 2>/dev/null | grep -q .; then
+        if grep -q . <<<"$(docker ps -aq --filter "name=^${c}\$" 2>/dev/null)"; then
             CONTAINERS_PRESENT="${CONTAINERS_PRESENT}${c} "
         fi
     done
     for n in $PORTAL_NETWORKS; do
-        if docker network ls --format '{{.Name}}' 2>/dev/null | grep -qwE "^${n}\$"; then
+        if grep -qwE "^${n}\$" <<<"$(docker network ls --format '{{.Name}}' 2>/dev/null)"; then
             NETWORKS_PRESENT="${NETWORKS_PRESENT}${n} "
         fi
     done
@@ -408,7 +408,7 @@ fi
 getent passwd "$PORTAL_USER" >/dev/null 2>&1      && remaining="${remaining}user "
 if command -v docker >/dev/null 2>&1; then
     for c in $PORTAL_CONTAINERS; do
-        if docker ps -aq --filter "name=^${c}\$" 2>/dev/null | grep -q .; then
+        if grep -q . <<<"$(docker ps -aq --filter "name=^${c}\$" 2>/dev/null)"; then
             remaining="${remaining}container:${c} "
         fi
     done
